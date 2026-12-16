@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { Atom, Search, X } from 'lucide-react'
 import { initialOrders, statuses, type Order } from './orders'
 
-const storageKey = 'yunzhan.orders.v1'
+const storageKey = 'yunzhan.qiankun.orders.v1'
 const tone = { 待发货: 'amber', 已发货: 'blue', 已完成: 'green' }
 const price = (amount: number) => '¥' + amount.toFixed(2)
 

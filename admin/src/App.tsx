@@ -2,27 +2,19 @@ import { useEffect, useRef, useState } from 'react'
 import {
   ArrowUpRight, ChevronRight, Layers, PanelLeft, RefreshCw, ShoppingBag, Users,
 } from 'lucide-react'
-import { loadMicroApp } from 'qiankun'; 
+import { loadMicroApp } from 'qiankun';
 
 // 主应用只保存菜单和入口地址，不依赖子应用的组件或路由。
 const origin = window.location.protocol + '//' + window.location.hostname
-
-
-
-
 
 const apps = [
   { hash: '#/users', title: '用户管理', icon: Users, url: import.meta.env.VITE_USERS_URL || origin + ':5173' },
   { hash: '#/orders', title: '订单管理', icon: ShoppingBag, url: import.meta.env.VITE_ORDERS_URL || origin + ':5174' },
 ]
 
-
 function activeApp() {
   return apps.find(app => app.hash === window.location.hash) ?? apps[0];
 }
-
-
-
 
 export default function App() {
   const [current, setCurrent] = useState(activeApp)
@@ -32,19 +24,18 @@ export default function App() {
 
   useEffect(() => {
     const container = containerRef.current;
-    if (!container) return ;
+    if (!container) return
 
     const microApp = loadMicroApp({
       name: current.title,
-      entry: current.url,
+      entry: new URL(current.url, document.baseURI).href,
       container
     });
 
     return () => {
       microApp.unmount()
     }
-  }, [current]);
-
+  }, [current, refresh]);
 
   useEffect(() => {
     const onChange = () => setCurrent(activeApp())
@@ -94,12 +85,8 @@ export default function App() {
           </a>
         </div>
       </header>
-      
-      <div ref={containerRef} id="sub-app"></div>
 
-      {/* 重建 iframe 时只重新加载业务页面，侧栏和顶栏保持不变。
-      <iframe key={current.hash + refresh} title={current.title} src={current.url} />  */}
+      <div key={current.hash + refresh} ref={containerRef} id="sub-app"></div>
     </div>
   )
 }
-

@@ -1,52 +1,37 @@
-# iframe 微前端演示
+# qiankun 微前端演示
 
-[在线演示](https://happpsee.github.io/iframe3/) · [用户管理](https://happpsee.github.io/iframe3/users/) · [订单管理](https://happpsee.github.io/iframe3/orders/)
+[云栈管理台](https://happpsee.github.io/iframe3-qiankun/) · [用户管理](https://happpsee.github.io/iframe3-qiankun/#/users) · [订单管理](https://happpsee.github.io/iframe3-qiankun/#/orders)
 
-一个 React 后台通过 iframe 切换 Vue 用户管理和 React 订单管理。三个应用分别放在 `admin/`、`users/`、`orders/`，根目录负责 pnpm 工作区管理，`shared/` 存放公共样式。
+React 主应用根据菜单地址切换子应用。用户管理使用 Vue 3，订单管理使用 React，两边都可以通过右上角的「独立打开」单独访问。
 
-## 运行
+## 观察应用切换
 
-在 `iframe3` 根目录执行以下命令。
+打开订单管理，点击第一笔订单的「详情」，再对照 [iframe 版](https://happpsee.github.io/iframe3/#/orders)和 [single-spa 版](https://happpsee.github.io/iframe3-single-spa/#/orders)，观察弹窗遮罩能否覆盖侧边栏。
 
-```sh
-pnpm install
-pnpm dev
-```
+切换菜单时，在开发者工具的「元素」面板展开 `#sub-app`。qiankun 加载子应用的 HTML，将样式表放进 `qiankun-head`。Vue 和 React 分别挂载到容器内的 `#app` 和 `#root`，保留了样式表所在的节点。
 
-打开 [云栈管理台](http://localhost:5180/)。三个端口固定，如果有某个应用已经单独启动，可以只运行下表中缺少的服务。
+| 模块 | 源码 | 入口 |
+| --- | --- | --- |
+| React 主应用 | [admin/src/App.tsx](admin/src/App.tsx) | `loadMicroApp` 加载菜单对应的页面 |
+| Vue 用户管理 | [users/src/main.ts](users/src/main.ts) | [独立打开用户管理](https://happpsee.github.io/iframe3-qiankun/users/) |
+| React 订单管理 | [orders/src/main.tsx](orders/src/main.tsx) | [独立打开订单管理](https://happpsee.github.io/iframe3-qiankun/orders/) |
 
-| 应用 | 独立入口 | 从根目录单独启动 | 主要代码 |
-| --- | --- | --- | --- |
-| React 主后台 | [5180](http://localhost:5180/) | `pnpm dev:admin` | [admin/src/App.tsx](admin/src/App.tsx) |
-| Vue 3 用户管理 | [5173](http://localhost:5173/) | `pnpm dev:users` | [users/src/App.vue](users/src/App.vue) |
-| React 订单管理 | [5174](http://localhost:5174/) | `pnpm dev:orders` | [orders/src/App.tsx](orders/src/App.tsx) |
+这个示例用 `window.__POWERED_BY_QIANKUN__` 判断运行环境。接入主应用时，子应用按 `loadMicroApp` 的 `name` 在 `window` 上提供 `bootstrap`、`mount` 和 `unmount`。独立访问时，子应用直接渲染。
 
-### 使用打包后的子应用演示
+## 本地运行
 
-开发模式和预览模式使用相同端口。若已启动 `pnpm dev`，先停止它。随后在根目录的第一个终端构建项目并启动两个子应用的预览服务。
+在仓库根目录安装依赖，构建三个应用并启动两个子应用的预览服务。
 
 ```sh
+pnpm install --frozen-lockfile
 pnpm build
 pnpm run preview
 ```
 
-在第二个终端运行 `pnpm dev:admin`，打开 [主后台](http://localhost:5180/)。也可以在 `users/` 或 `orders/` 下分别运行 `pnpm run preview`，只启动对应的预览服务。
-
-## 课堂演示
-
-1. 打开用户管理，新增用户。点击顶栏的「独立打开」，可以看到同一份本地数据。
-2. 在用户列表搜索姓名，然后切到订单管理，打开一条待发货订单，点击「确认发货」。观察弹窗遮罩只覆盖 iframe 所在的内容区，主应用导航仍然可见。
-3. 在订单页刷新浏览器。主应用根据 `#/orders` 恢复订单页，左侧菜单保持选中。点击浏览器后退，回到用户页。
-4. 对比用户列表和搜索框。主应用切换时会重建 iframe，搜索词、筛选和分页随之重置。各自写入 localStorage 的用户修改和发货状态仍然保留。
-
-## 实现与构建
-
-- 主应用通过 `hashchange` 监听菜单路由，用 iframe 的 `src` 指向相应入口。`key` 变化时会创建新的 iframe。用户页和订单页都可以独立运行。
-- 两个子应用在构建时分别引入 [列表公共样式](shared/management.css)。浏览器中的两个文档各自加载样式。
-- 演示使用虚构数据，没有后端接口。开发时两个子应用在不同端口下使用各自的 localStorage。在线演示使用同一域名，以 `yunzhan.users.v1` 和 `yunzhan.orders.v1` 两个键区分数据。
-- 运行 `pnpm build` 完成三个项目的类型检查与构建。用户、订单、主后台分别输出到 `users/dist/`、`orders/dist/`、`admin/dist/`。
-- 如需替换子应用地址，在 `admin/.env.local` 中设置 `VITE_USERS_URL` 和 `VITE_ORDERS_URL`，然后重启主应用或重新构建。
+在另一个终端进入仓库根目录，运行 `pnpm dev:admin`，打开[本地管理台](http://localhost:5180/)。两个预览服务分别使用 5173 和 5174 端口。修改子应用后需要重新打包。
 
 ## GitHub Pages
 
-运行 `pnpm build:pages` 生成 `pages-dist/`。其中根页面是管理台，`users/` 和 `orders/` 可以在 iframe 内加载，也可以单独访问。发布时将该目录的内容推送到 `gh-pages` 分支根目录。源码保留在 `main` 分支。
+`pnpm build:pages` 执行[站点构建脚本](scripts/build-pages.mjs)，将主应用及两个子应用分别输出到 `pages-dist/`、`pages-dist/users/` 和 `pages-dist/orders/`。源码在 `main`，站点文件在 `gh-pages` 分支根目录。
+
+演示使用虚构数据。用户和订单保存在当前浏览器的 `yunzhan.qiankun.users.v1` 和 `yunzhan.qiankun.orders.v1` 两个键中，与另外两个版本分开。

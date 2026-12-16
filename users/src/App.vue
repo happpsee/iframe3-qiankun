@@ -4,7 +4,7 @@ import { ChevronLeft, ChevronRight, Plus, Search, X } from '@lucide/vue'
 import { initialUsers, roles, type User } from './users'
 import vueLogo from './assets/vue.svg'
 
-const storageKey = 'yunzhan.users.v1'
+const storageKey = 'yunzhan.qiankun.users.v1'
 const users = ref<User[]>(JSON.parse(localStorage.getItem(storageKey) || 'null') ?? initialUsers)
 const keyword = ref('')
 const status = ref('全部用户')
