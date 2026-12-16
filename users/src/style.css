@@ -1,0 +1,22 @@
+@import '../../shared/management.css';
+
+.person { display: flex; align-items: center; gap: 12px; }
+.portrait {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  color: #4e57bc;
+  background: #e8e9ff;
+  flex-shrink: 0;
+  font-weight: 600;
+}
+.portrait[data-tone="1"] { color: #9c5621; background: #ffead9; }
+.portrait[data-tone="2"] { color: #287285; background: #d8f2f5; }
+.portrait[data-tone="3"] { color: #8351b0; background: #f1e5fe; }
+.portrait[data-tone="4"] { color: #16725c; background: #d9f4e9; }
+.portrait[data-tone="5"] { color: #b04770; background: #ffe5ee; }
+@media (max-width: 480px) {
+  .portrait { display: none; }
+}
